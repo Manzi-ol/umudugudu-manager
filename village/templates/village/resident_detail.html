@@ -1,0 +1,92 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}{{ resident.full_name }} · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ resident.village.get_absolute_url }}">{{ resident.village.name }}</a> · <a href="{{ resident.household.get_absolute_url }}">{{ resident.household.code }}</a></p>
+    <h1>{{ resident.full_name }}</h1>
+    <p class="muted">{{ resident.get_sex_display }}{% if resident.age %} · {{ resident.age }} years{% endif %} · {{ resident.relationship }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'resident_edit' resident.pk %}">Edit resident</a>
+    <a class="btn" href="{% url 'sms_compose' %}">Send SMS</a>
+  </div>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <div class="card-head"><h2>Details</h2></div>
+    <dl class="details">
+      <dt>National ID</dt><dd>{{ resident.national_id|default:"—" }}</dd>
+      <dt>Phone</dt><dd>{{ resident.contact_phone|default:"—" }}</dd>
+      <dt>Date of birth</dt><dd>{{ resident.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+      <dt>Status</dt><dd>{% if resident.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</dd>
+      <dt>Fines outstanding</dt><dd><strong>{{ resident.outstanding_fines|floatformat:0|intcomma }} {{ currency }}</strong></dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Ikimina membership</h2></div>
+    {% if memberships %}
+    <table class="table">
+      <thead><tr><th>Group</th><th>Shares</th><th class="right">Contributed</th><th class="right">Loan balance</th></tr></thead>
+      <tbody>
+      {% for membership in memberships %}
+        <tr>
+          <td><a href="{{ membership.group.get_absolute_url }}">{{ membership.group.name }}</a></td>
+          <td>{{ membership.shares }}</td>
+          <td class="right">{{ membership.contributed|floatformat:0|intcomma }}</td>
+          <td class="right">{{ membership.loan_balance|floatformat:0|intcomma }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Not a member of any group.</p>
+    {% endif %}
+  </section>
+
+  <section class="card wide">
+    <div class="card-head"><h2>Umuganda history</h2></div>
+    {% if attendances %}
+    <table class="table">
+      <thead><tr><th>Date</th><th>Activity</th><th>Status</th><th class="right">Fine</th><th>Paid</th></tr></thead>
+      <tbody>
+      {% for row in attendances %}
+        <tr>
+          <td><a href="{{ row.session.get_absolute_url }}">{{ row.session.date|date:"d M Y" }}</a></td>
+          <td class="truncate">{{ row.session.activity }}</td>
+          <td><span class="badge {% if row.status == 'present' %}ok{% elif row.status == 'absent' %}warn{% endif %}">{{ row.get_status_display }}</span></td>
+          <td class="right">{{ row.fine_amount|floatformat:0|intcomma }}</td>
+          <td>{% if row.fine_paid %}Yes{% elif row.fine_amount %}No{% else %}—{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No umuganda records yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card wide">
+    <div class="card-head"><h2>Recent SMS</h2></div>
+    {% if sms_messages %}
+    <table class="table">
+      <thead><tr><th>Sent</th><th>Message</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for message in sms_messages %}
+        <tr>
+          <td>{{ message.created_at|date:"d M Y H:i" }}</td>
+          <td>{{ message.body }}</td>
+          <td><span class="badge {{ message.status }}">{{ message.get_status_display }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No messages sent to this resident.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}{{ village.name }} · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ village.sector }}{% if village.district %} · {{ village.district }}{% endif %}</p>
+    <h1>{{ village.name }}</h1>
+    <p class="muted">Code {{ village.code }}{% if village.leader_name %} · Leader {{ village.leader_name }}{% endif %}{% if village.phone %} · {{ village.phone }}{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'village_edit' village.pk %}">Edit village</a>
+    <a class="btn primary" href="{% url 'household_create' %}?village={{ village.pk }}">Add household</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-label">Households</span><strong>{{ households|length|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Residents</span><strong>{{ village.resident_count|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Umuganda days</span><strong>{{ village.umuganda_sessions.count|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Ikimina groups</span><strong>{{ groups|length|intcomma }}</strong></div>
+  <div class="stat accent"><span class="stat-label">Unpaid fines</span><strong>{{ unpaid_fines|floatformat:0|intcomma }} {{ currency }}</strong></div>
+</div>
+
+<div class="quickbar">
+  <a href="{% url 'session_create' %}?village={{ village.pk }}">+ Umuganda day</a>
+  <a href="{% url 'ikimina_create' %}?village={{ village.pk }}">+ Ikimina group</a>
+  <a href="{% url 'announcement_create' %}?village={{ village.pk }}">+ Announcement</a>
+  <a href="{% url 'sms_compose' %}">Send SMS</a>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <div class="card-head">
+      <h2>Households</h2>
+      <a href="{% url 'household_list' %}?village={{ village.pk }}">All households</a>
+    </div>
+    {% if households %}
+    <table class="table">
+      <thead><tr><th>Code</th><th>Head</th><th>Residents</th><th>Phone</th></tr></thead>
+      <tbody>
+      {% for household in households %}
+        <tr>
+          <td><a href="{{ household.get_absolute_url }}">{{ household.code }}</a></td>
+          <td>{{ household.head_name }}</td>
+          <td>{{ household.resident_total }}</td>
+          <td>{{ household.phone|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No households registered.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Umuganda</h2>
+      <a href="{% url 'session_list' %}?village={{ village.pk }}">All sessions</a>
+    </div>
+    {% if sessions %}
+    <table class="table">
+      <thead><tr><th>Date</th><th>Activity</th><th>Present</th><th>Absent</th></tr></thead>
+      <tbody>
+      {% for session in sessions %}
+        <tr>
+          <td><a href="{{ session.get_absolute_url }}">{{ session.date|date:"d M Y" }}</a></td>
+          <td class="truncate">{{ session.activity }}</td>
+          <td><span class="badge ok">{{ session.present_count }}</span></td>
+          <td><span class="badge warn">{{ session.absent_count }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No umuganda days recorded.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Ikimina</h2>
+      <a href="{% url 'ikimina_list' %}?village={{ village.pk }}">All groups</a>
+    </div>
+    {% if groups %}
+    <table class="table">
+      <thead><tr><th>Group</th><th>Members</th><th class="right">Balance</th></tr></thead>
+      <tbody>
+      {% for group in groups %}
+        <tr>
+          <td><a href="{{ group.get_absolute_url }}">{{ group.name }}</a></td>
+          <td>{{ group.member_count }}</td>
+          <td class="right">{{ group.balance|floatformat:0|intcomma }} {{ currency }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No savings groups.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Announcements</h2>
+      <a href="{% url 'announcement_list' %}?village={{ village.pk }}">All news</a>
+    </div>
+    {% for item in announcements %}
+    <article class="news">
+      <div class="news-meta">{{ item.published_on|date:"d M Y" }}</div>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.body|truncatewords:18 }}</p>
+    </article>
+    {% empty %}
+    <p class="empty">Nothing posted yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}Umuganda {{ session.date|date:"d M Y" }} · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ session.village.get_absolute_url }}">{{ session.village.name }}</a> · Umuganda</p>
+    <h1>{{ session.date|date:"l, d M Y" }}</h1>
+    <p class="muted">{{ session.activity }} · Fine for unexcused absence: {{ session.fine_amount|floatformat:0|intcomma }} {{ currency }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'session_register' session.pk %}" target="_blank" rel="noopener">Print register</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><span class="stat-label">Present</span><strong>{{ present|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Absent</span><strong>{{ absent|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Excused</span><strong>{{ excused|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Fines expected</span><strong>{{ session.fines_expected|floatformat:0|intcomma }} {{ currency }}</strong></div>
+  <div class="stat"><span class="stat-label">Collected</span><strong>{{ session.fines_collected|floatformat:0|intcomma }} {{ currency }}</strong></div>
+  <div class="stat accent"><span class="stat-label">Outstanding</span><strong>{{ session.fines_outstanding|floatformat:0|intcomma }} {{ currency }}</strong></div>
+</div>
+
+{% if can_lead %}
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="card-head">
+    <h2>Attendance register</h2>
+    <span class="muted">{{ attendances|length }} residents</span>
+  </div>
+  <table class="table attendance">
+    <thead>
+      <tr><th>Household</th><th>Resident</th><th>Status</th><th class="right">Fine</th><th>Paid</th></tr>
+    </thead>
+    <tbody>
+    {% for row in attendances %}
+      <tr class="{% if row.status == 'absent' %}row-absent{% endif %}">
+        <td><a href="{{ row.resident.household.get_absolute_url }}">{{ row.resident.household.code }}</a></td>
+        <td><a href="{{ row.resident.get_absolute_url }}">{{ row.resident.full_name }}</a></td>
+        <td>
+          <select name="status_{{ row.resident_id }}" class="status-select">
+            <option value="present" {% if row.status == 'present' %}selected{% endif %}>Present</option>
+            <option value="absent" {% if row.status == 'absent' %}selected{% endif %}>Absent</option>
+            <option value="excused" {% if row.status == 'excused' %}selected{% endif %}>Excused</option>
+          </select>
+        </td>
+        <td class="right">{{ row.fine_amount|floatformat:0|intcomma }}</td>
+        <td>
+          <input type="checkbox" name="paid_{{ row.resident_id }}" {% if row.fine_paid %}checked{% endif %} {% if row.status != 'absent' %}disabled{% endif %}>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No residents in this village yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="actions">
+    <button class="btn primary" type="submit" name="action" value="save">Save attendance</button>
+    <button class="btn" type="submit" name="action" value="sync">Sync new residents</button>
+  </div>
+</form>
+{% else %}
+<div class="card">
+  <div class="card-head"><h2>Attendance register</h2><span class="muted">Read only</span></div>
+  <table class="table">
+    <thead><tr><th>Household</th><th>Resident</th><th>Status</th><th class="right">Fine</th><th>Paid</th></tr></thead>
+    <tbody>
+    {% for row in attendances %}
+      <tr>
+        <td>{{ row.resident.household.code }}</td>
+        <td>{{ row.resident.full_name }}</td>
+        <td><span class="badge {% if row.status == 'present' %}ok{% elif row.status == 'absent' %}warn{% endif %}">{{ row.get_status_display }}</span></td>
+        <td class="right">{{ row.fine_amount|floatformat:0|intcomma }}</td>
+        <td>{% if row.fine_paid %}Yes{% elif row.fine_amount %}No{% else %}—{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if session.notes %}
+<div class="card">
+  <div class="card-head"><h2>Notes</h2></div>
+  <p>{{ session.notes|linebreaksbr }}</p>
+</div>
+{% endif %}
+{% endblock %}

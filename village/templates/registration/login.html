@@ -1,0 +1,27 @@
+{% extends "village/base.html" %}
+{% block title %}Sign in · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <div class="card login-card">
+    <h1>Sign in</h1>
+    <p class="muted">Village leaders use this account to keep the registry, umuganda register, ikimina books and SMS reminders.</p>
+    {% if form.errors %}
+    <div class="message error">That username and password did not match. Please try again.</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn primary wide" type="submit">Sign in</button>
+    </form>
+    <p class="muted small">Demo installs can sign in with <code>leader</code> / <code>umudugudu123</code> after running <code>seed_demo</code>.</p>
+  </div>
+</div>
+{% endblock %}

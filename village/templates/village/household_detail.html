@@ -1,0 +1,47 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}{{ household.code }} · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ household.village.get_absolute_url }}">{{ household.village.name }}</a> · Household</p>
+    <h1>{{ household.code }} — {{ household.head_name }}</h1>
+    <p class="muted">{{ household.address|default:"No address recorded" }}{% if household.phone %} · {{ household.phone }}{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'household_edit' household.pk %}">Edit</a>
+    <a class="btn primary" href="{% url 'resident_create' %}?household={{ household.pk }}">Add resident</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Residents</h2><span class="muted">{{ residents|length }} recorded</span></div>
+  {% if residents %}
+  <table class="table">
+    <thead><tr><th>Name</th><th>Sex</th><th>Age</th><th>Relationship</th><th>Phone</th><th>Status</th><th class="right">Fines</th></tr></thead>
+    <tbody>
+    {% for resident in residents %}
+      <tr>
+        <td><a href="{{ resident.get_absolute_url }}">{{ resident.full_name }}</a></td>
+        <td>{{ resident.get_sex_display }}</td>
+        <td>{{ resident.age|default:"—" }}</td>
+        <td>{{ resident.relationship|default:"—" }}</td>
+        <td>{{ resident.phone|default:"—" }}</td>
+        <td>{% if resident.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge">Inactive</span>{% endif %}</td>
+        <td class="right">{{ resident.outstanding_fines|floatformat:0|intcomma }} {{ currency }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No residents recorded for this household.</p>
+  {% endif %}
+</div>
+
+{% if household.notes %}
+<div class="card">
+  <div class="card-head"><h2>Notes</h2></div>
+  <p>{{ household.notes|linebreaksbr }}</p>
+</div>
+{% endif %}
+{% endblock %}

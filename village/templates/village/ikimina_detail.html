@@ -1,0 +1,75 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}{{ group.name }} · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ group.village.get_absolute_url }}">{{ group.village.name }}</a> · Ikimina</p>
+    <h1>{{ group.name }}</h1>
+    <p class="muted">Share value {{ group.share_value|floatformat:0|intcomma }} {{ currency }} · Meets {{ group.meeting_day|default:"when agreed" }}{% if group.cycle_start %} · Cycle started {{ group.cycle_start|date:"d M Y" }}{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn" href="{% url 'ikimina_statement' group.pk %}" target="_blank" rel="noopener">Print statement</a>
+    <a class="btn primary" href="{% url 'transaction_create' group.pk %}">Record transaction</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat accent"><span class="stat-label">Group balance</span><strong>{{ balance|floatformat:0|intcomma }} {{ currency }}</strong></div>
+  <div class="stat"><span class="stat-label">Members</span><strong>{{ memberships|length|intcomma }}</strong></div>
+  <div class="stat"><span class="stat-label">Total contributions</span><strong>{{ group.total_contributed|floatformat:0|intcomma }} {{ currency }}</strong></div>
+  <div class="stat"><span class="stat-label">Share value</span><strong>{{ group.share_value|floatformat:0|intcomma }} {{ currency }}</strong></div>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <div class="card-head">
+      <h2>Members</h2>
+      <a href="{% url 'membership_create' group.pk %}">Add member</a>
+    </div>
+    {% if memberships %}
+    <table class="table">
+      <thead><tr><th>Member</th><th>Shares</th><th class="right">Contributed</th><th class="right">Loan balance</th></tr></thead>
+      <tbody>
+      {% for membership in memberships %}
+        <tr>
+          <td><a href="{{ membership.resident.get_absolute_url }}">{{ membership.resident.full_name }}</a></td>
+          <td>{{ membership.shares }}</td>
+          <td class="right">{{ membership.contributed|floatformat:0|intcomma }}</td>
+          <td class="right">{{ membership.loan_balance|floatformat:0|intcomma }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No members yet. <a href="{% url 'membership_create' group.pk %}">Add the first member</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Recent transactions</h2></div>
+    {% if transactions %}
+    <table class="table">
+      <thead><tr><th>Date</th><th>Kind</th><th>Member</th><th class="right">Amount</th></tr></thead>
+      <tbody>
+      {% for tx in transactions %}
+        <tr>
+          <td>{{ tx.date|date:"d M Y" }}</td>
+          <td><span class="badge {% if tx.kind == 'contribution' or tx.kind == 'loan_repayment' %}ok{% else %}warn{% endif %}">{{ tx.get_kind_display }}</span></td>
+          <td>{{ tx.member.resident.full_name|default:"Group" }}</td>
+          <td class="right">{{ tx.amount|floatformat:0|intcomma }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No transactions recorded.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>How the balance works</h2></div>
+  <p class="muted">Contributions and loan repayments add to the balance. Loans given out, payouts and social fund spending subtract from it.</p>
+</div>
+{% endblock %}

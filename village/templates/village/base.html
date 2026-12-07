@@ -1,0 +1,58 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Umudugudu Manager{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'village/css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'dashboard' %}">
+    <span class="brand-mark">UM</span>
+    <span>
+      <strong>Umudugudu Manager</strong>
+      <small>Village registry, umuganda &amp; ikimina</small>
+    </span>
+  </a>
+  {% if user.is_authenticated %}
+  <nav class="mainnav">
+    <a href="{% url 'dashboard' %}">Dashboard</a>
+    <a href="{% url 'village_list' %}">Villages</a>
+    <a href="{% url 'household_list' %}">Households</a>
+    <a href="{% url 'resident_list' %}">Residents</a>
+    <a href="{% url 'session_list' %}">Umuganda</a>
+    <a href="{% url 'ikimina_list' %}">Ikimina</a>
+    <a href="{% url 'announcement_list' %}">News</a>
+    <a href="{% url 'sms_outbox' %}">SMS</a>
+    <a href="{% url 'report_overview' %}">Reports</a>
+  </nav>
+  <div class="userbox">
+    <span>{{ user.get_username }}</span>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="linklike" type="submit">Log out</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+
+<main class="wrap">
+  {% if messages %}
+  <div class="messages">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>Umudugudu Manager</span>
+  <span>Built for Rwandan village leaders · {{ currency }}</span>
+</footer>
+</body>
+</html>

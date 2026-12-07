@@ -1,0 +1,50 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}Umuganda · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Community work</p>
+    <h1>Umuganda</h1>
+    <p class="muted">Attendance registers and the fines that follow an unexcused absence.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn primary" href="{% url 'session_create' %}{% if selected_village %}?village={{ selected_village }}{% endif %}">Record umuganda</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <label for="village">Village</label>
+  <select id="village" name="village" class="form-select">
+    <option value="">All villages</option>
+    {% for village in nav_villages %}
+    <option value="{{ village.pk }}" {% if selected_village == village.pk|stringformat:"s" %}selected{% endif %}>{{ village.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  {% if selected_village %}<a class="btn ghost" href="{% url 'session_list' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if sessions %}
+  <table class="table">
+    <thead><tr><th>Date</th><th>Village</th><th>Activity</th><th>Present</th><th>Absent</th><th>Fine</th><th class="right">Outstanding</th></tr></thead>
+    <tbody>
+    {% for session in sessions %}
+      <tr>
+        <td><a href="{{ session.get_absolute_url }}">{{ session.date|date:"d M Y" }}</a></td>
+        <td>{{ session.village.name }}</td>
+        <td class="truncate">{{ session.activity }}</td>
+        <td><span class="badge ok">{{ session.present_total }}</span></td>
+        <td><span class="badge warn">{{ session.absent_total }}</span></td>
+        <td>{{ session.fine_amount|floatformat:0|intcomma }} {{ currency }}</td>
+        <td class="right">{{ session.fines_outstanding|floatformat:0|intcomma }} {{ currency }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No umuganda days yet. <a href="{% url 'session_create' %}">Record one</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

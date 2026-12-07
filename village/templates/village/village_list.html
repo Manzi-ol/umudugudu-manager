@@ -1,0 +1,39 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}Villages · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Registry</p>
+    <h1>Villages</h1>
+  </div>
+  <div class="head-actions">
+    <a class="btn primary" href="{% url 'village_create' %}">Add village</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if villages %}
+  <table class="table">
+    <thead>
+      <tr><th>Village</th><th>Code</th><th>Sector / district</th><th>Households</th><th>Residents</th><th>Leader</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for village in villages %}
+      <tr>
+        <td><a href="{{ village.get_absolute_url }}">{{ village.name }}</a></td>
+        <td><code>{{ village.code }}</code></td>
+        <td>{{ village.sector }}{% if village.district %} · {{ village.district }}{% endif %}</td>
+        <td>{{ village.households_total|intcomma }}</td>
+        <td>{{ village.residents_total|intcomma }}</td>
+        <td>{{ village.leader_name|default:"—" }}</td>
+        <td class="right"><a href="{% url 'village_edit' village.pk %}">Edit</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No villages yet. <a href="{% url 'village_create' %}">Add the first village</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

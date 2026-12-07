@@ -1,0 +1,67 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}Reports · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="print-toolbar no-print">
+  <div>
+    <p class="eyebrow">Reports</p>
+    <h1>Village report</h1>
+  </div>
+  <button class="btn primary" type="button" onclick="window.print()">Print report</button>
+</div>
+
+<section class="print-page">
+  <header class="print-head">
+    <div>
+      <h1>Umudugudu Manager — summary report</h1>
+      <p>Generated {% now "d M Y H:i" %}</p>
+    </div>
+    <div class="print-meta">
+      <p>{{ rows|length }} village{{ rows|length|pluralize }}</p>
+    </div>
+  </header>
+
+  <div class="stats compact">
+    <div class="stat"><span class="stat-label">Residents</span><strong>{{ totals.residents|intcomma }}</strong></div>
+    <div class="stat"><span class="stat-label">Households</span><strong>{{ totals.households|intcomma }}</strong></div>
+    <div class="stat"><span class="stat-label">Umuganda days</span><strong>{{ totals.sessions|intcomma }}</strong></div>
+    <div class="stat"><span class="stat-label">Unpaid fines</span><strong>{{ totals.fines|floatformat:0|intcomma }} {{ currency }}</strong></div>
+    <div class="stat"><span class="stat-label">Ikimina savings</span><strong>{{ totals.savings|floatformat:0|intcomma }} {{ currency }}</strong></div>
+  </div>
+
+  <table class="print-table">
+    <thead>
+      <tr><th>Village</th><th class="num">Households</th><th class="num">Residents</th><th class="num">Umuganda days</th><th class="num">Unpaid fines</th><th class="num">Ikimina balance</th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.village.name }}{% if row.village.sector %} <span class="muted">({{ row.village.sector }})</span>{% endif %}</td>
+        <td class="num">{{ row.households|intcomma }}</td>
+        <td class="num">{{ row.residents|intcomma }}</td>
+        <td class="num">{{ row.sessions|intcomma }}</td>
+        <td class="num">{{ row.fines|floatformat:0|intcomma }}</td>
+        <td class="num">{{ row.savings|floatformat:0|intcomma }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6">No villages registered yet.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th>Total</th>
+        <th class="num">{{ totals.households|intcomma }}</th>
+        <th class="num">{{ totals.residents|intcomma }}</th>
+        <th class="num">{{ totals.sessions|intcomma }}</th>
+        <th class="num">{{ totals.fines|floatformat:0|intcomma }}</th>
+        <th class="num">{{ totals.savings|floatformat:0|intcomma }}</th>
+      </tr>
+    </tfoot>
+  </table>
+
+  <footer class="print-sign">
+    <div>Prepared by: ____________________</div>
+    <div>Date: ____________________</div>
+  </footer>
+</section>
+{% endblock %}

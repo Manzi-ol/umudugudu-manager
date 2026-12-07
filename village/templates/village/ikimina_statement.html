@@ -1,0 +1,68 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}Statement {{ group.name }} · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="print-toolbar no-print">
+  <a class="btn ghost" href="{{ group.get_absolute_url }}">Back to group</a>
+  <button class="btn primary" type="button" onclick="window.print()">Print</button>
+</div>
+
+<section class="print-page">
+  <header class="print-head">
+    <div>
+      <h1>{{ group.name }} — Ikimina statement</h1>
+      <p>{{ group.village.name }} · {{ group.village.sector }}{% if group.village.district %} · {{ group.village.district }}{% endif %}</p>
+    </div>
+    <div class="print-meta">
+      <p>Printed: {% now "d M Y H:i" %}</p>
+      <p>Share value: {{ group.share_value|floatformat:0|intcomma }} {{ currency }}</p>
+    </div>
+  </header>
+
+  <h2>Members</h2>
+  <table class="print-table">
+    <thead><tr><th>#</th><th>Member</th><th>Shares</th><th>Contributed</th><th>Loans</th><th>Repaid</th><th>Loan balance</th></tr></thead>
+    <tbody>
+    {% for membership in memberships %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ membership.resident.full_name }}</td>
+        <td class="num">{{ membership.shares }}</td>
+        <td class="num">{{ membership.contributed|floatformat:0|intcomma }}</td>
+        <td class="num">{{ membership.loans_out|floatformat:0|intcomma }}</td>
+        <td class="num">{{ membership.repaid|floatformat:0|intcomma }}</td>
+        <td class="num">{{ membership.loan_balance|floatformat:0|intcomma }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">No members recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Transactions</h2>
+  <table class="print-table">
+    <thead><tr><th>Date</th><th>Kind</th><th>Member</th><th>Note</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for tx in transactions %}
+      <tr>
+        <td>{{ tx.date|date:"d M Y" }}</td>
+        <td>{{ tx.get_kind_display }}</td>
+        <td>{{ tx.member.resident.full_name|default:"Group" }}</td>
+        <td>{{ tx.note }}</td>
+        <td class="num">{{ tx.amount|floatformat:0|intcomma }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No transactions recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th colspan="4">Group balance</th><th class="num">{{ balance|floatformat:0|intcomma }} {{ currency }}</th></tr>
+    </tfoot>
+  </table>
+
+  <footer class="print-sign">
+    <div>Prepared by: ____________________</div>
+    <div>Date: ____________________</div>
+  </footer>
+</section>
+{% endblock %}

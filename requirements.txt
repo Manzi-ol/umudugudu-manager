@@ -1,0 +1,4 @@
+Django==6.1.4
+gunicorn>=23.0,<24
+whitenoise>=6.8,<7
+requests>=2.32,<3

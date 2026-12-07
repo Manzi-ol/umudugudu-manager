@@ -1,0 +1,49 @@
+{% extends "village/base.html" %}
+{% load humanize %}
+{% block title %}Ikimina · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Savings groups</p>
+    <h1>Ikimina</h1>
+    <p class="muted">Shared savings, loans and social fund, group by group.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn primary" href="{% url 'ikimina_create' %}{% if selected_village %}?village={{ selected_village }}{% endif %}">Start group</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <label for="village">Village</label>
+  <select id="village" name="village" class="form-select">
+    <option value="">All villages</option>
+    {% for village in nav_villages %}
+    <option value="{{ village.pk }}" {% if selected_village == village.pk|stringformat:"s" %}selected{% endif %}>{{ village.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  {% if selected_village %}<a class="btn ghost" href="{% url 'ikimina_list' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if groups %}
+  <table class="table">
+    <thead><tr><th>Group</th><th>Village</th><th>Members</th><th>Share value</th><th>Meets</th><th class="right">Balance</th></tr></thead>
+    <tbody>
+    {% for group in groups %}
+      <tr>
+        <td><a href="{{ group.get_absolute_url }}">{{ group.name }}</a></td>
+        <td>{{ group.village.name }}</td>
+        <td>{{ group.member_total }}</td>
+        <td>{{ group.share_value|floatformat:0|intcomma }} {{ currency }}</td>
+        <td>{{ group.meeting_day|default:"—" }}</td>
+        <td class="right">{{ group.balance|floatformat:0|intcomma }} {{ currency }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No ikimina groups yet. <a href="{% url 'ikimina_create' %}">Start one</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

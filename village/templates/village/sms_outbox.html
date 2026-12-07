@@ -1,0 +1,49 @@
+{% extends "village/base.html" %}
+{% block title %}SMS outbox · Umudugudu Manager{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Reminders</p>
+    <h1>SMS outbox</h1>
+    <p class="muted">Every reminder sent from this village office, with provider status.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn primary" href="{% url 'sms_compose' %}">Compose SMS</a>
+  </div>
+</div>
+
+<nav class="tabs">
+  <a class="{% if not status %}active{% endif %}" href="{% url 'sms_outbox' %}">All</a>
+  <a class="{% if status == 'sent' %}active{% endif %}" href="{% url 'sms_outbox' %}?status=sent">Sent</a>
+  <a class="{% if status == 'queued' %}active{% endif %}" href="{% url 'sms_outbox' %}?status=queued">Queued</a>
+  <a class="{% if status == 'failed' %}active{% endif %}" href="{% url 'sms_outbox' %}?status=failed">Failed</a>
+</nav>
+
+<div class="card">
+  {% if sms_messages %}
+  <table class="table">
+    <thead><tr><th>Created</th><th>To</th><th>Village</th><th>Message</th><th>Status</th><th>Provider</th></tr></thead>
+    <tbody>
+    {% for message in sms_messages %}
+      <tr>
+        <td>{{ message.created_at|date:"d M Y H:i" }}</td>
+        <td>
+          {% if message.resident %}<a href="{{ message.resident.get_absolute_url }}">{{ message.resident.full_name }}</a><br>{% endif %}
+          <span class="muted small">{{ message.phone }}</span>
+        </td>
+        <td>{{ message.village.name|default:"—" }}</td>
+        <td class="truncate">{{ message.body }}</td>
+        <td>
+          <span class="badge {{ message.status }}">{{ message.get_status_display }}</span>
+          {% if message.error %}<div class="error small">{{ message.error }}</div>{% endif %}
+        </td>
+        <td>{{ message.provider|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No messages yet. <a href="{% url 'sms_compose' %}">Send the first reminder</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}
